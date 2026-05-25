@@ -1,6 +1,6 @@
 # Perception Pipeline
 
-Simulating 3 RTSP
+Simulating 3 RTSP (you will need some sample rtsp.mp4)
 
 ```
 docker run --rm -it \
@@ -17,17 +17,7 @@ ffmpeg -re -stream_loop -1 -i rtsp.mp4 \
   -c:v libx264 -preset ultrafast -tune zerolatency \
   -g 30 -keyint_min 30 -bf 0 \
   -f rtsp -rtsp_transport tcp \
-  rtsp://127.0.0.1:8554/cam_01
-```
-
-
-```
-ffmpeg -re -stream_loop -1 -i rtsp.mp4 \
-  -vf scale=1920:1080 \
-  -c:v libx264 -preset ultrafast -tune zerolatency \
-  -g 30 -keyint_min 30 -bf 0 \
-  -f rtsp -rtsp_transport tcp \
-  rtsp://127.0.0.1:8554/cam_01
+  rtsp://127.0.0.1:8554/cam_0
 ```
 
 ```
@@ -36,7 +26,16 @@ ffmpeg -re -stream_loop -1 -i rtsp.mp4 \
   -c:v libx264 -preset ultrafast -tune zerolatency \
   -g 30 -keyint_min 30 -bf 0 \
   -f rtsp -rtsp_transport tcp \
-  rtsp://127.0.0.1:8554/cam_01
+  rtsp://127.0.0.1:8554/cam_1
+```
+
+```
+ffmpeg -re -stream_loop -1 -i rtsp.mp4 \
+  -vf scale=1920:1080 \
+  -c:v libx264 -preset ultrafast -tune zerolatency \
+  -g 30 -keyint_min 30 -bf 0 \
+  -f rtsp -rtsp_transport tcp \
+  rtsp://127.0.0.1:8554/cam_2
 ```
 
 
@@ -55,11 +54,11 @@ nvidia-smi dmon -s pucvmet
 nvtop
 ```
 
-python3 -m perception_pipeline --output kafka_output.jsonl
+## Pipeline design
 
-## Architecture
+based on the no of RTSP, the RTSPSource would be dynamically created and also update the `StreamMuxConfig(batch_size=len(sources))`
 
-Based on the design specification:
+pgie is still hardcoded to 1 due to onnx export issue
 
 ```
 source-bin-00 ─┐
@@ -95,26 +94,19 @@ perception_pipeline/
 
 ## Usage
 
-### As a Module
+### Configuring RTSP Streams
+
+Edit `RTSP_STREAMS` in `config.py` to change the default streams:
 
 ```python
-from perception_pipeline import PipelineConfig, PerceptionPipeline, RTSPSource
-
-config = PipelineConfig(
-    sources=[
-        RTSPSource(camera_id="cam_0", uri="rtsp://127.0.0.1:8554/cam_0"),
-        RTSPSource(camera_id="cam_1", uri="rtsp://127.0.0.1:8554/cam_1"),
-        RTSPSource(camera_id="cam_2", uri="rtsp://127.0.0.1:8554/cam_2"),
-    ],
-    pgie_config=Path("models/configs/config_infer_primary_yolo26.txt"),
-    sgie_config=Path("models/configs/config_infer_secondary_lpdnet_tao.txt"),
-    tracker_config=Path("models/configs/tracker.txt"),
-)
-
-pipeline = PerceptionPipeline(config)
-pipeline.build()
-pipeline.run()
+RTSP_STREAMS = [
+    ("cam_0", "rtsp://127.0.0.1:8554/cam_0"),
+    ("cam_1", "rtsp://127.0.0.1:8554/cam_1"),
+    ("cam_2", "rtsp://127.0.0.1:8554/cam_2"),
+]
 ```
+
+The pipeline checks RTSP availability at startup and dynamically sets `batch_size` based on available streams.
 
 ### From Command Line
 

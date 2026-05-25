@@ -19,6 +19,7 @@ from .config import (
     VEHICLE_CLASS_IDS,
     PGIE_GIE_ID,
     SGIE_GIE_ID,
+    RTSP_STREAMS,
 )
 from .pipeline import (
     PerceptionPipeline,
@@ -62,6 +63,7 @@ __all__ = [
     "VEHICLE_CLASS_IDS",
     "PGIE_GIE_ID",
     "SGIE_GIE_ID",
+    "RTSP_STREAMS",
     # Pipeline
     "PerceptionPipeline",
     "PipelineError",

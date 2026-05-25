@@ -4,7 +4,7 @@ import sys
 import time
 from pathlib import Path
 
-from .config import PipelineConfig, RTSPSource, OutputConfig
+from .config import PipelineConfig, RTSPSource, OutputConfig, RTSP_STREAMS
 from .pipeline import PerceptionPipeline, PipelineError
 
 
@@ -35,11 +35,9 @@ def parse_args() -> argparse.Namespace:
 def create_default_config(args: argparse.Namespace) -> PipelineConfig:
     base_path = Path(__file__).parent.parent
     
-    # Default 3 RTSP sources
     sources = [
-        RTSPSource(camera_id="cam_0", uri="rtsp://127.0.0.1:8554/cam_0"),
-        RTSPSource(camera_id="cam_1", uri="rtsp://127.0.0.1:8554/cam_1"),
-        RTSPSource(camera_id="cam_2", uri="rtsp://127.0.0.1:8554/cam_2"),
+        RTSPSource(camera_id=cam_id, uri=uri)
+        for cam_id, uri in RTSP_STREAMS
     ]
     
     config = PipelineConfig(

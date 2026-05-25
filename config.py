@@ -12,6 +12,12 @@ SGIE_GIE_ID = 2
 
 VEHICLE_CLASS_IDS = frozenset({2, 3, 5, 7})  # car, motorcycle, bus, truck
 
+RTSP_STREAMS = [
+    ("cam_0", "rtsp://127.0.0.1:8554/cam_0"),
+    ("cam_1", "rtsp://127.0.0.1:8554/cam_1"),
+    ("cam_2", "rtsp://127.0.0.1:8554/cam_2"),
+]
+
 
 @dataclass(frozen=True)
 class RTSPSource:
@@ -74,11 +80,10 @@ class PipelineConfig:
             self.streammux.batch_size = len(self.sources)
 
     @classmethod
-    def default_3_streams(cls, base_path: Path) -> "PipelineConfig":
+    def default_config(cls, base_path: Path) -> "PipelineConfig":
         sources = [
-            RTSPSource(camera_id="cam_0", uri="rtsp://127.0.0.1:8554/cam_0"),
-            RTSPSource(camera_id="cam_1", uri="rtsp://127.0.0.1:8554/cam_1"),
-            RTSPSource(camera_id="cam_2", uri="rtsp://127.0.0.1:8554/cam_2"),
+            RTSPSource(camera_id=cam_id, uri=uri)
+            for cam_id, uri in RTSP_STREAMS
         ]
         
         return cls(
